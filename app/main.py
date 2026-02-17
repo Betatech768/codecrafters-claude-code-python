@@ -44,8 +44,8 @@ def main():
                                 "type": "string",
                                 "description": "The path of the file to read"
                             }
-                        }
-                    }, "required" : ["file_path"]
+                        }, "required" : ["file_path"]
+                    }
                 }
             }]
 
@@ -55,10 +55,12 @@ def main():
             messages= messages,
             tools=tools
         )
-        assistant_message = chat.choices[0].message
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
+
+        assistant_message = chat.choices[0].message
+
         try:
             message = chat.choices[0].message
             messages.append(assistant_message)
@@ -79,13 +81,16 @@ def main():
                 print(chat.choices[0].message.content)
                 break
         except (FileNotFoundError, PermissionError) as e:
-            print(f"Error Occurred: {e}")
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": f"Error: {e}"
+            })
 
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
 
         # TODO: Uncomment the following line to pass the first stage
-        print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
