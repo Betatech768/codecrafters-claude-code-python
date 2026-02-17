@@ -21,13 +21,14 @@ def read(file_path: str) -> str:
 
 def write(file_path, content):
 
-    if not file_path or content:
-        return
+    if not file_path or not content:
+        return "Error: file_path and content are required"
     try:
         with open(file_path, 'w') as f:
-            return f.write(content)
+            f.write(content)
+            return "OK"
     except(FileNotFoundError, PermissionError) as e:
-        print(f"Error Occurred: {e}")
+        return f"Error Occurred: {e}"
 
 
 TOOLS= {
@@ -103,31 +104,32 @@ def main():
 
             if hasattr(message, 'tool_calls') and message.tool_calls:
                 for tool_call in message.tool_calls:
-                    function = tool_call.function
-                    function_name = function.name
-                    args= json.loads(function.arguments)
-                    messages.append(
-                        {
+                    try:
+                        function = tool_call.function
+                        function_name = function.name
+                        tool_args= json.loads(function.arguments)
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": tool_call.id,
+                                "content": TOOLS[function_name](**tool_args),
+                            }
+                        )
+                    except (FileNotFoundError, PermissionError) as e:
+                        messages.append({
                             "role": "tool",
                             "tool_call_id": tool_call.id,
-                            "content": TOOLS[function_name](**args),
-                        }
-                    )
+                            "content": f"Error: {e}"
+                        })
             else:
                 print(chat.choices[0].message.content)
                 break
         except (FileNotFoundError, PermissionError) as e:
-            messages.append({
-                "role": "tool",
-                "tool_call_id": tool_call.id,
-                "content": f"Error: {e}"
-            })
-
+            print(f"{e}")
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
 
         # TODO: Uncomment the following line to pass the first stage
-
 
 if __name__ == "__main__":
     main()
