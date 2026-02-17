@@ -19,7 +19,21 @@ def read(file_path: str) -> str:
         return f.read()
 
 
-TOOLS= {"Read": read}
+def write(file_path, content):
+
+    if not file_path or content:
+        return
+    try:
+        with open(file_path, 'w') as f:
+            return f.write(content)
+    except(FileNotFoundError, PermissionError) as e:
+        print(f"Error Occurred: {e}")
+
+
+TOOLS= {
+        "Read": read,
+        "Write": write,
+        }
 
 
 def main():
@@ -47,7 +61,29 @@ def main():
                         }, "required" : ["file_path"]
                     }
                 }
-            }]
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "Write",
+                    "description": "Write content to a file",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["file_path", "content"],
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path of the file to write to"
+                            },
+                            "content": {
+                                "type": "string",
+                                "description": "The content to write to the file"
+                            }
+                        }
+                    }
+                }
+            }
+    ]
 
     while True:
         chat = client.chat.completions.create(
