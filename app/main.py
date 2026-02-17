@@ -72,7 +72,7 @@ def main():
                         {
                             "role": "tool",
                             "tool_call_id": tool_call.id,
-                            "content": TOOLS[function](**args),
+                            "content": TOOLS[function_name](**args),
                         }
                     )
             if chat.choices[0].finish_reason == "stop":
