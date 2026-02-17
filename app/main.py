@@ -61,7 +61,7 @@ def main():
             raise RuntimeError("no choices in response")
         try:
             message = chat.choices[0].message
-            messages.append(message)
+            messages.append(assistant_message)
 
             if hasattr(message, 'tool_calls') and message.tool_calls:
                 for tool_call in message.tool_calls:
