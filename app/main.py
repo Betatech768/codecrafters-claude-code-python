@@ -19,7 +19,7 @@ def read(file_path: str) -> str:
         return f.read()
 
 
-TOOLS= {"read": read}
+TOOLS= {"Read": read}
 
 
 def main():
