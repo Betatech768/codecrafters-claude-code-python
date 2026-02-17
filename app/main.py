@@ -1,6 +1,8 @@
 import argparse
+import json
 import os
 import sys
+import shlex
 
 from openai import OpenAI
 
@@ -41,6 +43,29 @@ def main():
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
+    #      "arguments": "{\"file_path\": \"/path/to/file.txt\"}"
+    try:
+        message = chat.choices[0].message
+        if hasattr(message, 'tool_calls') and message.tool_calls:
+            first_tool_call_function = message.tool_calls[0].function
+            function_name = first_tool_call_function.name
+            # Parsing the function Arguments to the Read file
+            arguments_dict = json.loads(first_tool_call_function.arguments)
+            if function_name == "Read":
+                path = arguments_dict.get('file_path')
+                if path:
+                    with open(path, 'r') as f:
+                        for line in f:
+                            clean_line = line.strip()
+                            print(clean_line)
+                else:
+                    print("Error: the model didn't provide a file path.")
+    except (FileNotFoundError, PermissionError) as e:
+        print(f"Error Occurred: {e}")
+
+
+
+
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
