@@ -68,16 +68,17 @@ def main():
                     function = tool_call.function
                     function_name = function.name
                     args= json.loads(function.arguments)
+                    filepath = args["file_path"]
                     messages.append(
                         {
                             "role": "tool",
                             "tool_call_id": tool_call.id,
-                            "content": TOOLS[function_name](**args),
+                            "content": TOOLS[function_name](filepath),
                         }
                     )
-                if chat.choices[0].finish_reason == "stop":
-                    break
-                print(chat.choices[0].message.content)
+            if chat.choices[0].finish_reason == "stop":
+                break
+            print(chat.choices[0].message.content)
         except (FileNotFoundError, PermissionError) as e:
             print(f"Error Occurred: {e}")
 
