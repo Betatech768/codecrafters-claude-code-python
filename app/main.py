@@ -75,9 +75,9 @@ def main():
                             "content": TOOLS[function_name](**args),
                         }
                     )
-            if chat.choices[0].finish_reason == "stop":
-                break
-            print(chat.choices[0].message.content)
+                if chat.choices[0].finish_reason == "stop":
+                    break
+                print(chat.choices[0].message.content)
         except (FileNotFoundError, PermissionError) as e:
             print(f"Error Occurred: {e}")
 
