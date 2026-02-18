@@ -1,8 +1,7 @@
 import argparse
 import json
 import os
-import sys
-import shlex
+import subprocess
 
 from openai import OpenAI
 
@@ -31,9 +30,20 @@ def write(file_path, content):
         return f"Error Occurred: {e}"
 
 
+def bash(command):
+    if not command:
+        return "Command Needed for the Operation"
+    else:
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, shell=True)
+            return result.stdout + result.stderr
+        except(PermissionError, AttributeError) as e:
+            return f"Error Occurred while parsing command: {e}"
+
 TOOLS= {
         "Read": read,
         "Write": write,
+        "Bash" : bash,
         }
 
 
@@ -83,6 +93,23 @@ def main():
                         }
                     }
                 }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["command"],
+                        "properties": {
+                            "command": {
+                                "type": "string",
+                                "description": "The command to execute"
+                            }
+                        }
+                    }
+                }
             }
     ]
 
@@ -126,8 +153,6 @@ def main():
                 break
         except (FileNotFoundError, PermissionError) as e:
             print(f"{e}")
-        # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
 
         # TODO: Uncomment the following line to pass the first stage
 
