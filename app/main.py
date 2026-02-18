@@ -3,7 +3,6 @@ import json
 import os
 import subprocess
 import sys
-import shlex
 
 from openai import OpenAI
 
@@ -155,10 +154,6 @@ def main():
                 break
         except (FileNotFoundError, PermissionError) as e:
             print(f"{e}")
-        # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
-
-        # TODO: Uncomment the following line to pass the first stage
 
 if __name__ == "__main__":
     main()
